@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔥 Farfasha Arcade</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+font-family:'Cairo',sans-serif;
+background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+color:white;
+text-align:center;
+overflow:hidden;
+}
+
+h1{text-shadow:0 0 20px cyan;margin-top:15px}
+
+/* menu */
+.menu button{
+margin:8px;
+padding:12px 22px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-size:16px;
+background:linear-gradient(45deg,cyan,magenta);
+color:white;
+}
+
+/* game area */
+#game{
+display:none;
+height:100vh;
+}
+
+/* canvas */
+canvas{
+background:black;
+border-radius:10px;
+box-shadow:0 0 20px cyan;
+margin-top:10px;
+}
+
+/* hud */
+.hud{
+margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🔥 FARFASHA ARCADE</h1>
+
+<div class="menu">
+<button onclick="reactionGame()">🎯 Reaction</button>
+<button onclick="snakeGame()">🐍 Snake</button>
+<button onclick="memoryGame()">🧠 Memory</button>
+<button onclick="speedGame()">⚡ Speed</button>
+</div>
+
+<div id="game">
+<div class="hud">
+<span id="info"></span><br>
+<button onclick="backMenu()">رجوع</button>
+</div>
+
+<canvas id="canvas" width="420" height="420"></canvas>
+</div>
+
+<script>
+
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+
+function showGame(){
+document.querySelector(".menu").style.display="none";
+document.getElementById("game").style.display="block";
+}
+
+function backMenu(){location.reload()}
+
+//////////////////// 🎯 REACTION ////////////////////
+function reactionGame(){
+showGame();
+let score=0,time=20;
+
+function spawn(){
+ctx.clearRect(0,0,420,420);
+let x=Math.random()*380;
+let y=Math.random()*380;
+
+ctx.beginPath();
+ctx.arc(x,y,20,0,Math.PI*2);
+ctx.fillStyle="cyan";
+ctx.fill();
+
+canvas.onclick=e=>{
+let dx=e.offsetX-x;
+let dy=e.offsetY-y;
+if(Math.sqrt(dx*dx+dy*dy)<20){
+score++;
+spawn();
+}
+};
+}
+
+spawn();
+
+let timer=setInterval(()=>{
+time--;
+info.innerText="Score: "+score+" | Time: "+time;
+if(time<=0){clearInterval(timer);alert("🔥 نتيجتك: "+score)}
+},1000);
+}
+
+//////////////////// 🐍 SNAKE ////////////////////
+function snakeGame(){
+showGame();
+
+let grid=21,snake=[{x:10,y:10}],food={x:5,y:5},dx=1,dy=0;
+
+document.onkeydown=e=>{
+if(e.key=="ArrowUp"){dx=0;dy=-1}
+if(e.key=="ArrowDown"){dx=0;dy=1}
+if(e.key=="ArrowLeft"){dx=-1;dy=0}
+if(e.key=="ArrowRight"){dx=1;dy=0}
+};
+
+function loop(){
+ctx.fillStyle="black";
+ctx.fillRect(0,0,420,420);
+
+snake.unshift({x:snake[0].x+dx,y:snake[0].y+dy});
+
+if(snake[0].x==food.x&&snake[0].y==food.y){
+food.x=Math.floor(Math.random()*20);
+food.y=Math.floor(Math.random()*20);
+}else snake.pop();
+
+ctx.fillStyle="lime";
+snake.forEach(s=>ctx.fillRect(s.x*20,s.y*20,18,18));
+
+ctx.fillStyle="red";
+ctx.fillRect(food.x*20,food.y*20,18,18);
+
+setTimeout(loop,110);
+}
+loop();
+}
+
+//////////////////// 🧠 MEMORY ////////////////////
+function memoryGame(){
+showGame();
+
+let colors=["red","blue","green","yellow"];
+let seq=[],user=[],level=0;
+
+function next(){
+user=[];
+seq.push(colors[Math.floor(Math.random()*4)]);
+show();
+}
+
+function show(){
+let i=0;
+let interval=setInterval(()=>{
+ctx.fillStyle=seq[i];
+ctx.fillRect(0,0,420,420);
+setTimeout(()=>ctx.clearRect(0,0,420,420),300);
+i++;
+if(i>=seq.length) clearInterval(interval);
+},600);
+}
+
+canvas.onclick=e=>{
+let x=e.offsetX<210?0:1;
+let y=e.offsetY<210?0:1;
+let pick=colors[y*2+x];
+user.push(pick);
+
+if(pick!=seq[user.length-1]){
+alert("😂 خسرت وصلت لفل "+level);
+backMenu();
+}
+
+if(user.length==seq.length){
+level++;
+setTimeout(next,700);
+}
+};
+
+next();
+}
+
+//////////////////// ⚡ SPEED ////////////////////
+function speedGame(){
+showGame();
+
+let score=0,time=10;
+
+function spawn(){
+ctx.clearRect(0,0,420,420);
+let x=Math.random()*380,y=Math.random()*380;
+
+ctx.fillStyle="magenta";
+ctx.fillRect(x,y,40,40);
+
+canvas.onclick=e=>{
+if(e.offsetX>x&&e.offsetX<x+40&&e.offsetY>y&&e.offsetY<y+40){
+score++;spawn();
+}
+};
+}
+spawn();
+
+let timer=setInterval(()=>{
+time--;
+info.innerText="Score: "+score+" | Time: "+time;
+if(time<=0){clearInterval(timer);alert("🔥 نتيجتك: "+score)}
+},1000);
+}
+
+</script>
+
+</body>
+</html>
